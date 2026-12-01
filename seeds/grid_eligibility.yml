@@ -1,0 +1,51 @@
+version: 2
+
+seeds:
+  - name: grid_eligibility
+    description: >
+      Terreni idonei per cella della griglia, calcolati con scripts/build_eligibility.py da CORINE
+      Land Cover 2018 (raster a 100 m, versione 2020_20u1), Natura 2000 (siti italiani, versione fine
+      2024), Copernicus DEM GLO-30 (quote a 30 m) e confini provinciali ISTAT al 1 gennaio 2026. Una
+      riga per punto di grid_points. Un pixel di 100 m e' idoneo se e' in Italia, la sua categoria
+      CORINE e' ammessa, non e' in un sito Natura 2000, la pendenza del terreno non supera 5 gradi
+      (fotovoltaico) o 20 gradi (eolico) e, per l'eolico, non e' a meno di 1 km da superfici artificiali.
+      I dati sono statici: lo script si rilancia solo se cambiano i criteri o i dati di partenza.
+    columns:
+      - name: grid_id
+        description: Punto della griglia (chiave di grid_points).
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('grid_points')
+                field: grid_id
+      - name: cell_area_km2
+        description: >
+          Superficie dell'intera cella (0,25 x 0,25 gradi), mare ed estero compresi, in km2. Calcolata
+          sull'ellissoide con una proiezione equivalente.
+      - name: land_km2
+        description: >
+          Superficie della cella in territorio italiano (pixel CORINE dentro i confini ISTAT), in km2.
+          Divisa per cell_area_km2 e' vicina a land_fraction di grid_points.
+      - name: protected_km2
+        description: Superficie italiana della cella dentro siti Natura 2000, in km2.
+      - name: pv_eligible_km2
+        description: >
+          Superficie idonea al fotovoltaico a terra, in km2: in Italia, categoria CORINE ammessa
+          (121, 131, 132, 211, 231, 241-244, 321, 332, 333), fuori dai siti Natura 2000, con
+          pendenza fino a 5 gradi.
+      - name: pv_eligible_fraction
+        description: Quota idonea al fotovoltaico, pv_eligible_km2 diviso cell_area_km2, da 0 a 1.
+      - name: wind_eligible_km2
+        description: >
+          Superficie idonea all'eolico, in km2: in Italia, categoria CORINE ammessa (211-213, 221-223,
+          231, 241-244, 321-324, 332, 333), fuori dai siti Natura 2000, a oltre 1 km da superfici
+          artificiali (111, 112, 121, 122, 123, 124) e con pendenza fino a 20 gradi.
+      - name: wind_eligible_fraction
+        description: Quota idonea all'eolico, wind_eligible_km2 diviso cell_area_km2, da 0 a 1.
+      - name: mean_slope_deg
+        description: >
+          Pendenza media del terreno nei pixel italiani della cella, in gradi (Copernicus DEM a 30 m,
+          metodo di Horn, campionata al punto del DEM piu' vicino al centro di ogni pixel di 100 m).
+          Colonna di controllo, non entra in dim_grid_point_gld. Vuota per le celle senza terra italiana.

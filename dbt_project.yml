@@ -75,3 +75,14 @@ seeds:
         land_fraction: double
         cod_reg: integer
         cod_prov: integer
+    grid_eligibility:
+      +column_types:
+        grid_id: varchar
+        cell_area_km2: double
+        land_km2: double
+        protected_km2: double
+        pv_eligible_km2: double
+        pv_eligible_fraction: double
+        wind_eligible_km2: double
+        wind_eligible_fraction: double
+        mean_slope_deg: double

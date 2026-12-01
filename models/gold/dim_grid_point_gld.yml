@@ -29,5 +29,15 @@ models:
         description: Nome della provincia o citta' metropolitana prevalente.
       - name: sigla_prov
         description: Sigla della provincia prevalente.
+      - name: cell_area_km2
+        description: Superficie dell'intera cella (mare ed estero compresi), in km2.
+      - name: pv_eligible_km2
+        description: Superficie idonea al fotovoltaico a terra, in km2 (CORINE, Natura 2000 e pendenza fino a 5 gradi).
+      - name: pv_eligible_fraction
+        description: Quota della cella idonea al fotovoltaico, da 0 a 1.
+      - name: wind_eligible_km2
+        description: Superficie idonea all'eolico, in km2 (CORINE, Natura 2000, distanza minima da zone artificiali e pendenza fino a 20 gradi).
+      - name: wind_eligible_fraction
+        description: Quota della cella idonea all'eolico, da 0 a 1.
       - name: _loaded_at
         description: Momento del caricamento; usato dal registro audit.model_load_log.
